@@ -2,7 +2,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-ro
 import { AuthProvider, AuthContext } from './context/AuthContext';
 import { useContext, useEffect, useState } from 'react';
 import Login from './pages/Login';
-import BookAppointment from './pages/BookAppointment'; // <-- ADDED THIS
+import BookAppointment from './pages/BookAppointment';
+import MyAppointments from './pages/MyAppointments'; // <-- Ensure this is imported
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
@@ -25,7 +26,11 @@ const Home = () => {
           <h1 className="display-4 text-primary">QueueEase</h1>
           <p className="lead">Smart Appointment Booking & Queue Management</p>
         </div>
-        <button onClick={logout} className="btn btn-outline-danger">Logout</button>
+        <div>
+          {/* ADDED THIS BUTTON */}
+          <Link to="/my-appointments" className="btn btn-outline-primary me-2">My Appointments</Link>
+          <button onClick={logout} className="btn btn-outline-danger">Logout</button>
+        </div>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -41,7 +46,6 @@ const Home = () => {
                   <p className="card-text text-muted">{service.description || "No description provided."}</p>
                   <h6 className="text-success">R{service.price}</h6>
                   <p className="small text-muted">{service.duration_minutes} mins</p>
-                  {/* CHANGED THIS TO A LINK */}
                   <Link to={`/book/${service.id}`} className="btn btn-primary w-100 mt-3">Book Now</Link>
                 </div>
               </div>
@@ -74,10 +78,15 @@ function App() {
               <Home />
             </ProtectedRoute>
           } />
-          {/* ADDED THE BOOKING ROUTE HERE */}
           <Route path="/book/:id" element={
             <ProtectedRoute>
               <BookAppointment />
+            </ProtectedRoute>
+          } />
+          {/* ROUTE FOR MY APPOINTMENTS */}
+          <Route path="/my-appointments" element={
+            <ProtectedRoute>
+              <MyAppointments />
             </ProtectedRoute>
           } />
         </Routes>

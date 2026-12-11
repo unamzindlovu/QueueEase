@@ -17,6 +17,8 @@ class StaffAvailabilitySerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class AppointmentSerializer(serializers.ModelSerializer):
+    service_name = serializers.ReadOnlyField(source='service.name')
+    staff_name = serializers.ReadOnlyField(source='staff.username')
     class Meta:
         model = Appointment
         fields = '__all__'

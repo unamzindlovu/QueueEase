@@ -1,37 +1,38 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, AuthContext } from './context/AuthContext';
+import { useContext } from 'react';
+import Login from './pages/Login';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import 'bootstrap/dist/css/bootstrap.min.css';
 
-function App() {
+// --- The Home Page Component ---
+const Home = () => {
+  const { logout } = useContext(AuthContext);
   const [services, setServices] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Fetch data from our Django API
     axios.get('http://127.0.0.1:8000/api/services/')
-      .then(response => {
-        setServices(response.data);
-      })
-      .catch(err => {
-        console.error(err);
-        setError("Failed to connect to the backend. Is it running?");
-      });
+      .then(response => setServices(response.data))
+      .catch(err => setError("Failed to connect to the backend."));
   }, []);
 
   return (
     <div className="container mt-5">
-      <div className="text-center mb-5">
-        <h1 className="display-4 text-primary">QueueEase</h1>
-        <p className="lead">Smart Appointment Booking & Queue Management</p>
+      <div className="d-flex justify-content-between align-items-center mb-5">
+        <div>
+          <h1 className="display-4 text-primary">QueueEase</h1>
+          <p className="lead">Smart Appointment Booking & Queue Management</p>
+        </div>
+        <button onClick={logout} className="btn btn-outline-danger">Logout</button>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
 
       <h2 className="mb-4">Our Services</h2>
       <div className="row">
-        {services.length === 0 ? (
-          <p>No services available right now.</p>
-        ) : (
+        {services.length === 0 ? <p>No services available right now.</p> : 
           services.map(service => (
             <div className="col-md-4 mb-4" key={service.id}>
               <div className="card h-100 shadow-sm">
@@ -45,9 +46,36 @@ function App() {
               </div>
             </div>
           ))
-        )}
+        }
       </div>
     </div>
+  );
+};
+
+// --- A Wrapper to protect pages that require login ---
+const ProtectedRoute = ({ children }) => {
+  const { token } = useContext(AuthContext);
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
+
+// --- The Main App Component ---
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          } />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
 

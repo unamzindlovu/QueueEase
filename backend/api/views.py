@@ -1,7 +1,9 @@
+from rest_framework import generics
 from rest_framework import viewsets, permissions
 from rest_framework.response import Response
-from .models import Service, Appointment
+from .models import Service, Appointment, User
 from .serializers import ServiceSerializer, AppointmentSerializer
+from .serializers import UserSerializer
 
 # This endpoint allows anyone to view services, but only admins can edit them
 class ServiceViewSet(viewsets.ModelViewSet):
@@ -26,3 +28,9 @@ class AppointmentViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         # Automatically assign the logged-in user as the customer
         serializer.save(customer=self.request.user)
+
+
+class RegisterView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    permission_classes = [permissions.AllowAny]

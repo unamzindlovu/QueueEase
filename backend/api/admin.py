@@ -1,3 +1,17 @@
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from .models import User, Service, StaffAvailability, Appointment, QueueEntry
 
-# Register your models here.
+class CustomUserAdmin(UserAdmin):
+    # This tells the admin panel to show our custom 'role' field
+    fieldsets = UserAdmin.fieldsets + (
+        (None, {'fields': ('role',)}),
+    )
+    # This shows the role in the list of users
+    list_display = ('username', 'email', 'role', 'is_staff')
+
+admin.site.register(User, CustomUserAdmin)
+admin.site.register(Service)
+admin.site.register(StaffAvailability)
+admin.site.register(Appointment)
+admin.site.register(QueueEntry)

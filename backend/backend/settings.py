@@ -154,3 +154,7 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
 }
+
+AUTH_USER_MODEL = "api.User"
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

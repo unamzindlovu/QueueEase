@@ -20,7 +20,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Appointment
         fields = '__all__'
-        read_only_fields = ['reference_code', 'status']
+        read_only_fields = ['reference_code', 'status', 'customer'] # Add 'end_time' here
 
 class QueueEntrySerializer(serializers.ModelSerializer):
     class Meta:

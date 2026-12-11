@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 
 load_dotenv()
 
@@ -158,3 +159,10 @@ REST_FRAMEWORK = {
 AUTH_USER_MODEL = "api.User"
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=1), # Makes the token last 1 day
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+}

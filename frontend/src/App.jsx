@@ -1,10 +1,10 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './context/AuthContext';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import Login from './pages/Login';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { useEffect, useState } from 'react';
+import BookAppointment from './pages/BookAppointment'; // <-- ADDED THIS
 import axios from 'axios';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 // --- The Home Page Component ---
 const Home = () => {
@@ -41,7 +41,8 @@ const Home = () => {
                   <p className="card-text text-muted">{service.description || "No description provided."}</p>
                   <h6 className="text-success">R{service.price}</h6>
                   <p className="small text-muted">{service.duration_minutes} mins</p>
-                  <button className="btn btn-primary w-100 mt-3">Book Now</button>
+                  {/* CHANGED THIS TO A LINK */}
+                  <Link to={`/book/${service.id}`} className="btn btn-primary w-100 mt-3">Book Now</Link>
                 </div>
               </div>
             </div>
@@ -71,6 +72,12 @@ function App() {
           <Route path="/" element={
             <ProtectedRoute>
               <Home />
+            </ProtectedRoute>
+          } />
+          {/* ADDED THE BOOKING ROUTE HERE */}
+          <Route path="/book/:id" element={
+            <ProtectedRoute>
+              <BookAppointment />
             </ProtectedRoute>
           } />
         </Routes>

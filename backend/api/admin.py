@@ -3,12 +3,12 @@ from django.contrib.auth.admin import UserAdmin
 from .models import User, Service, StaffAvailability, Appointment, QueueEntry
 
 class CustomUserAdmin(UserAdmin):
-    # This tells the admin panel to show our custom 'role' field
+    # This tells the admin panel to show our custom fields
     fieldsets = UserAdmin.fieldsets + (
-        (None, {'fields': ('role',)}),
+        (None, {'fields': ('role', 'specialty', 'bio')}),
     )
-    # This shows the role in the list of users
-    list_display = ('username', 'email', 'role', 'is_staff')
+    # This shows them in the user list
+    list_display = ('username', 'email', 'role', 'specialty', 'is_staff')
 
 admin.site.register(User, CustomUserAdmin)
 admin.site.register(Service)

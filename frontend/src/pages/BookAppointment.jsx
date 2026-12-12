@@ -99,22 +99,32 @@ const BookAppointment = () => {
 
               <form onSubmit={handleBook}>
                 
-                {/* STAFF DROPDOWN */}
-                <div className="mb-3">
-                  <label className="form-label fw-bold">Choose Staff Member:</label>
-                  <select 
-                    className="form-select" 
-                    value={selectedStaff} 
-                    onChange={(e) => setSelectedStaff(e.target.value)}
-                    required
-                  >
-                    <option value="" disabled>Select a staff member...</option>
+                {/* STAFF SELECTION CARDS */}
+                <div className="mb-4">
+                  <label className="form-label fw-bold mb-2">Choose Staff Member:</label>
+                  <div className="row g-2">
                     {staffList.map(staff => (
-                      <option key={staff.id} value={staff.id}>
-                        {staff.username} {staff.first_name ? `(${staff.first_name})` : ''}
-                      </option>
+                      <div className="col-md-6" key={staff.id}>
+                        <div 
+                          className={`card h-100 ${selectedStaff === staff.id ? 'border-primary border-3 shadow' : 'border-light'}`}
+                          onClick={() => setSelectedStaff(staff.id)}
+                          style={{ cursor: 'pointer', transition: 'all 0.2s', backgroundColor: selectedStaff === staff.id ? '#f0f8ff' : 'white' }}
+                        >
+                          <div className="card-body p-3">
+                            <h6 className="mb-1 text-primary">
+                              {staff.first_name || staff.username}
+                            </h6>
+                            <p className="small text-muted mb-2">
+                              <strong>Specialty:</strong> {staff.specialty || 'General'}
+                            </p>
+                            <p className="small text-muted mb-0" style={{ fontSize: '0.8rem' }}>
+                              {staff.bio || 'No bio available.'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                     ))}
-                  </select>
+                  </div>
                 </div>
 
                 <div className="mb-3">

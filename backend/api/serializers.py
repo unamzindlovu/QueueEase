@@ -7,7 +7,7 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name', 'role']
+        fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name', 'role', 'specialty', 'bio']
         extra_kwargs = {
             'role': {'read_only': True}
         }
@@ -41,8 +41,9 @@ class AppointmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Appointment
         fields = '__all__'
-        read_only_fields = ['reference_code', 'status', 'customer'] # Add 'end_time' here
+        read_only_fields = ['reference_code', 'status', 'customer', 'end_time'] 
 
+        
 class QueueEntrySerializer(serializers.ModelSerializer):
     customer_name = serializers.ReadOnlyField(source='appointment.customer.username')
     service_name = serializers.ReadOnlyField(source='appointment.service.name')

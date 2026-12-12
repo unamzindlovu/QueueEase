@@ -9,6 +9,9 @@ class User(AbstractUser):
     )
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='CUSTOMER')
 
+    specialty = models.CharField(max_length=100, blank=True, null=True, help_text="e.g., Fades, Braids, Colouring")
+    bio = models.TextField(blank=True, null=True)
+
     def __str__(self):
         return f"{self.username} ({self.role})"
 

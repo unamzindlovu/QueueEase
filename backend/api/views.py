@@ -1,3 +1,5 @@
+from django.db.models import Sum, Count
+from rest_framework.views import APIView
 from rest_framework import generics, viewsets, permissions
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -118,3 +120,34 @@ class StaffViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = User.objects.filter(role='STAFF')
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
+
+class AdminAnalyticsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        # Security: Only let Admins see this
+        if request.user.role != 'ADMIN':
+            return Response({"error": "Unauthorized"}, status=403)
+
+        # 1. Calculate Total Revenue (Only from COMPLETED appointments)
+        completed_appointments = Appointment.objects.filter(status='COMPLETED')
+        total_revenue = sum(apt.service.price for apt in completed_appointments)
+        total_completed = completed_appointments.count()
+
+        # 2. Count Total Appointments (All statuses)
+        total_appointments = Appointment.objects.count()
+
+        # 3. Find Top Staff (Staff with the most completed appointments)
+        # We use Django's .annotate() to group by staff and count
+        top_staff = Appointment.objects.filter(status='COMPLETED').values(
+            'staff__username'
+        ).annotate(
+            completed_count=Count('id')
+        ).order_by('-completed_count')[:3] # Get top 3
+
+        return Response({
+            "total_revenue": total_revenue,
+            "total_appointments": total_appointments,
+            "completed_appointments": total_completed,
+            "top_staff": top_staff
+        })

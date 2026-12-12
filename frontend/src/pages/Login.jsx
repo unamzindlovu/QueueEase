@@ -14,16 +14,18 @@ const Login = () => {
     const result = await login(username, password);
     
     if (result.success) {
+      // Redirect based on role
       if (result.role === 'STAFF') {
-        navigate('/staff'); // Send staff to staff dashboard
+        navigate('/staff'); 
+      } else if (result.role === 'ADMIN') {
+        navigate('/admin-dashboard'); // <-- Add this!
       } else {
-        navigate('/'); // Send customers to home
+        navigate('/'); 
       }
     } else {
       setError(result.message);
     }
   };
-
   return (
     <div className="container mt-5">
       <div className="row justify-content-center">

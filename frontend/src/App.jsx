@@ -3,11 +3,12 @@ import { AuthProvider, AuthContext } from './context/AuthContext';
 import { useContext, useEffect, useState } from 'react';
 import Login from './pages/Login';
 import BookAppointment from './pages/BookAppointment';
-import MyAppointments from './pages/MyAppointments'; // <-- Ensure this is imported
+import MyAppointments from './pages/MyAppointments';
 import StaffDashboard from './pages/StaffDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import Register from './pages/Register';
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import Register from './pages/Register';
 
 // --- The Home Page Component ---
 const Home = () => {
@@ -29,7 +30,10 @@ const Home = () => {
           <p className="lead">Smart Appointment Booking & Queue Management</p>
         </div>
         <div>
-          {/* ADDED THIS BUTTON */}
+          {/* Check if the logged-in user is an admin to show the dashboard link */}
+          {localStorage.getItem('role') === 'ADMIN' && (
+            <Link to="/admin-dashboard" className="btn btn-outline-primary me-2">Admin Dashboard</Link>
+          )}
           <Link to="/my-appointments" className="btn btn-outline-primary me-2">My Appointments</Link>
           <button onClick={logout} className="btn btn-outline-danger">Logout</button>
         </div>
@@ -86,7 +90,6 @@ function App() {
               <BookAppointment />
             </ProtectedRoute>
           } />
-          {/* ROUTE FOR MY APPOINTMENTS */}
           <Route path="/my-appointments" element={
             <ProtectedRoute>
               <MyAppointments />
@@ -95,6 +98,11 @@ function App() {
           <Route path="/staff" element={
             <ProtectedRoute>
               <StaffDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin-dashboard" element={
+            <ProtectedRoute>
+              <AdminDashboard />
             </ProtectedRoute>
           } />
         </Routes>

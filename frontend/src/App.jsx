@@ -4,6 +4,7 @@ import { useContext, useEffect, useState } from 'react';
 import Login from './pages/Login';
 import BookAppointment from './pages/BookAppointment';
 import MyAppointments from './pages/MyAppointments'; // <-- Ensure this is imported
+import StaffDashboard from './pages/StaffDashboard';
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
@@ -87,6 +88,11 @@ function App() {
           <Route path="/my-appointments" element={
             <ProtectedRoute>
               <MyAppointments />
+            </ProtectedRoute>
+          } />
+          <Route path="/staff" element={
+            <ProtectedRoute>
+              <StaffDashboard />
             </ProtectedRoute>
           } />
         </Routes>

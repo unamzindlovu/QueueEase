@@ -9,11 +9,16 @@ const Login = () => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
+    const handleSubmit = async (e) => {
     e.preventDefault();
     const result = await login(username, password);
+    
     if (result.success) {
-      navigate('/'); // Go to home page on success
+      if (result.role === 'STAFF') {
+        navigate('/staff'); // Send staff to staff dashboard
+      } else {
+        navigate('/'); // Send customers to home
+      }
     } else {
       setError(result.message);
     }

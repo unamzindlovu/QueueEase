@@ -1,9 +1,14 @@
-from rest_framework import generics
-from rest_framework import viewsets, permissions
+from rest_framework import generics, viewsets, permissions
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import TokenObtainPairView
+from datetime import datetime, timedelta
 from .models import Service, Appointment, User
-from .serializers import ServiceSerializer, AppointmentSerializer
-from .serializers import UserSerializer
+from .serializers import (
+    ServiceSerializer, 
+    AppointmentSerializer, 
+    UserSerializer, 
+    CustomTokenObtainPairSerializer
+)
 
 # This endpoint allows anyone to view services, but only admins can edit them
 class ServiceViewSet(viewsets.ModelViewSet):
@@ -18,19 +23,34 @@ class AppointmentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        # Customers only see their own appointments. Staff see their assigned ones.
         if user.role == 'CUSTOMER':
             return Appointment.objects.filter(customer=user)
         elif user.role == 'STAFF':
             return Appointment.objects.filter(staff=user)
-        return Appointment.objects.all() # Admins see everything
+        return Appointment.objects.all()
 
     def perform_create(self, serializer):
-        # Automatically assign the logged-in user as the customer
-        serializer.save(customer=self.request.user)
+        # Get data from the frontend
+        service = serializer.validated_data['service']
+        start_time = serializer.validated_data['start_time']
+        date = serializer.validated_data['date']
+        
+        # Calculate end time based on service duration
+        start_datetime = datetime.combine(date, start_time)
+        end_datetime = start_datetime + timedelta(minutes=service.duration_minutes)
+        
+        # Save with calculated end time and logged-in user
+        serializer.save(
+            customer=self.request.user,
+            end_time=end_datetime.time()
+        )
 
-
+# Registration endpoint
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [permissions.AllowAny]
+
+# Custom JWT Login endpoint (sends role to frontend)
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer

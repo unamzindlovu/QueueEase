@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import User, Service, StaffAvailability, Appointment, QueueEntry
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -28,3 +29,10 @@ class QueueEntrySerializer(serializers.ModelSerializer):
     class Meta:
         model = QueueEntry
         fields = '__all__'
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        # Add the user's role to the response
+        data['role'] = self.user.role
+        return data

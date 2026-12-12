@@ -27,24 +27,28 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const login = async (username, password) => {
+    const login = async (username, password) => {
     try {
       const response = await axios.post('http://127.0.0.1:8000/api/token/', {
         username,
         password,
       });
-      const { access, refresh } = response.data;
+      const { access, refresh, role } = response.data; // Get role from response
+      
       localStorage.setItem('token', access);
+      localStorage.setItem('role', role); // Save role to local storage
+      
       setToken(access);
-      setUser({ loggedIn: true });
-      return { success: true };
+      setUser({ loggedIn: true, role: role });
+      return { success: true, role: role }; // Return role so the Login page can use it
     } catch (error) {
       return { success: false, message: "Invalid credentials" };
     }
   };
 
-  const logout = () => {
+    const logout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
     setToken(null);
     setUser(null);
   };

@@ -64,11 +64,17 @@ const MyAppointments = () => {
                   </span>
                 </div>
                 <div className="card-body">
-                  {/* Changed to display the names instead of IDs */}
                   <h5 className="card-title text-primary">{apt.service_name}</h5>
                   <p className="card-text mb-1"><strong>Date:</strong> {apt.date}</p>
                   <p className="card-text mb-1"><strong>Time:</strong> {apt.start_time.substring(0, 5)}</p>
                   <p className="card-text text-muted small">Assigned to: {apt.staff_name}</p>
+                  
+                  {/* SHOW QUEUE POSITION IF CHECKED IN */}
+                  {apt.status === 'CONFIRMED' && apt.queue_position && (
+                    <div className="alert alert-info mt-3 text-center">
+                      <h5 className="mb-0">You are #{apt.queue_position} in the queue</h5>
+                    </div>
+                  )}
                   
                   {apt.status === 'PENDING' && (
                     <button 

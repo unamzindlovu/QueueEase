@@ -1,8 +1,9 @@
 from rest_framework import generics, viewsets, permissions
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework.decorators import action
 from datetime import datetime, timedelta
-from .models import Service, Appointment, User
+from .models import Service, Appointment, User, QueueEntry
 from .serializers import (
     ServiceSerializer, 
     AppointmentSerializer, 
@@ -44,6 +45,36 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             customer=self.request.user,
             end_time=end_datetime.time()
         )
+
+    # --- THE CHECK IN ACTION ---
+    @action(detail=True, methods=['post'])
+    def check_in(self, request, pk=None):
+        appointment = self.get_object()
+        
+        # Ensure it hasn't already been checked in
+        if appointment.status != 'PENDING':
+            return Response({"error": "Appointment is already checked in or cancelled."}, status=400)
+
+        # 1. Update appointment status
+        appointment.status = 'CONFIRMED'
+        appointment.save()
+
+        # 2. Create the QueueEntry
+        # Get the current highest position for waiting customers today
+        today = appointment.date
+        waiting_entries = QueueEntry.objects.filter(
+            appointment__date=today, 
+            status='WAITING'
+        )
+        next_position = waiting_entries.count() + 1
+
+        QueueEntry.objects.create(
+            appointment=appointment,
+            position=next_position,
+            status='WAITING'
+        )
+
+        return Response({"message": "Customer successfully checked in!", "position": next_position})
 
 # Registration endpoint
 class RegisterView(generics.CreateAPIView):

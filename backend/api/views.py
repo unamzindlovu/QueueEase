@@ -2,12 +2,13 @@ from rest_framework import generics, viewsets, permissions
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework.decorators import action
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 from .models import Service, Appointment, User, QueueEntry
 from .serializers import (
     ServiceSerializer, 
     AppointmentSerializer, 
     UserSerializer, 
+    QueueEntrySerializer,
     CustomTokenObtainPairSerializer
 )
 
@@ -34,10 +35,10 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         # Get data from the frontend
         service = serializer.validated_data['service']
         start_time = serializer.validated_data['start_time']
-        date = serializer.validated_data['date']
+        date_val = serializer.validated_data['date']
         
         # Calculate end time based on service duration
-        start_datetime = datetime.combine(date, start_time)
+        start_datetime = datetime.combine(date_val, start_time)
         end_datetime = start_datetime + timedelta(minutes=service.duration_minutes)
         
         # Save with calculated end time and logged-in user
@@ -60,7 +61,6 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         appointment.save()
 
         # 2. Create the QueueEntry
-        # Get the current highest position for waiting customers today
         today = appointment.date
         waiting_entries = QueueEntry.objects.filter(
             appointment__date=today, 
@@ -85,3 +85,36 @@ class RegisterView(generics.CreateAPIView):
 # Custom JWT Login endpoint (sends role to frontend)
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
+
+# Queue Management
+class QueueViewSet(viewsets.ModelViewSet):
+    serializer_class = QueueEntrySerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        # Only return WAITING entries for today
+        return QueueEntry.objects.filter(
+            status='WAITING', 
+            appointment__date=date.today()
+        ).order_by('position')
+
+    @action(detail=True, methods=['post'])
+    def complete(self, request, pk=None):
+        queue_entry = self.get_object()
+        
+        # Mark queue entry as completed
+        queue_entry.status = 'COMPLETED'
+        queue_entry.save()
+        
+        # Mark the appointment as completed too
+        appointment = queue_entry.appointment
+        appointment.status = 'COMPLETED'
+        appointment.save()
+        
+        return Response({"message": "Customer service completed!"})
+
+# Staff List (for the customer to pick from)
+class StaffViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = User.objects.filter(role='STAFF')
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated]

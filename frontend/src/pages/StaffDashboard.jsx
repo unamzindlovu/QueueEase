@@ -5,19 +5,22 @@ import { Link } from 'react-router-dom';
 
 const StaffDashboard = () => {
   const [appointments, setAppointments] = useState([]);
+  const [queue, setQueue] = useState([]);
   const [loading, setLoading] = useState(true);
   const { token, logout } = useContext(AuthContext);
 
   useEffect(() => {
-    fetchAppointments();
+    fetchData();
   }, []);
 
-  const fetchAppointments = async () => {
+  const fetchData = async () => {
     try {
-      const response = await axios.get('http://127.0.0.1:8000/api/appointments/', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setAppointments(response.data);
+      const [aptRes, queueRes] = await Promise.all([
+        axios.get('http://127.0.0.1:8000/api/appointments/', { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get('http://127.0.0.1:8000/api/queue/', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      setAppointments(aptRes.data);
+      setQueue(queueRes.data);
       setLoading(false);
     } catch (err) {
       console.error("Error:", err);
@@ -27,19 +30,31 @@ const StaffDashboard = () => {
 
   const handleCheckIn = async (id) => {
     try {
-      // We will build this endpoint in Django in the next step
       await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/check_in/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert("Customer checked in successfully!");
-      fetchAppointments(); // Refresh the list
+      fetchData(); 
     } catch (err) {
       console.error(err);
-      alert("Failed to check in. Check the console.");
+      alert("Failed to check in.");
     }
   };
 
-  if (loading) return <div className="text-center mt-5">Loading schedule...</div>;
+  const handleComplete = async (id) => {
+    try {
+      await axios.post(`http://127.0.0.1:8000/api/queue/${id}/complete/`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      alert("Service completed!");
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      alert("Failed to complete service.");
+    }
+  };
+
+  if (loading) return <div className="text-center mt-5">Loading dashboard...</div>;
 
   return (
     <div className="container mt-5">
@@ -51,54 +66,76 @@ const StaffDashboard = () => {
         </div>
       </div>
 
-      <div className="card shadow-sm">
-        <div className="card-header bg-dark text-white">
-          <h5 className="mb-0">Today's Schedule</h5>
-        </div>
-        <div className="card-body">
-          {appointments.length === 0 ? (
-            <p className="text-muted">No appointments scheduled.</p>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Ref Code</th>
-                    <th>Service</th>
-                    <th>Customer</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {appointments.map(apt => (
-                    <tr key={apt.id}>
-                      <td>{apt.start_time.substring(0, 5)}</td>
-                      <td><span className="badge bg-secondary">{apt.reference_code}</span></td>
-                      <td>{apt.service_name}</td>
-                      <td>Customer ID: {apt.customer}</td>
-                      <td>
-                        <span className={`badge ${apt.status === 'PENDING' ? 'bg-warning text-dark' : 'bg-success'}`}>
-                          {apt.status}
-                        </span>
-                      </td>
-                      <td>
-                        {apt.status === 'PENDING' && (
-                          <button 
-                            onClick={() => handleCheckIn(apt.id)} 
-                            className="btn btn-sm btn-primary"
-                          >
-                            Check In
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <div className="row">
+        {/* LEFT COLUMN: TODAY'S SCHEDULE */}
+        <div className="col-md-7">
+          <div className="card shadow-sm mb-4">
+            <div className="card-header bg-dark text-white">
+              <h5 className="mb-0">Today's Schedule</h5>
             </div>
-          )}
+            <div className="card-body">
+              <div className="table-responsive">
+                <table className="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Customer</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {appointments.map(apt => (
+                      <tr key={apt.id}>
+                        <td>{apt.start_time.substring(0, 5)}</td>
+                        <td>{apt.service_name} - {apt.reference_code}</td>
+                        <td>
+                          <span className={`badge ${apt.status === 'PENDING' ? 'bg-warning text-dark' : apt.status === 'CONFIRMED' ? 'bg-success' : 'bg-secondary'}`}>
+                            {apt.status}
+                          </span>
+                        </td>
+                        <td>
+                          {apt.status === 'PENDING' && (
+                            <button onClick={() => handleCheckIn(apt.id)} className="btn btn-sm btn-primary">
+                              Check In
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: LIVE QUEUE */}
+        <div className="col-md-5">
+          <div className="card shadow-sm border-info">
+            <div className="card-header bg-info text-white">
+              <h5 className="mb-0">Live Queue</h5>
+            </div>
+            <div className="card-body">
+              {queue.length === 0 ? (
+                <p className="text-muted text-center">Queue is empty.</p>
+              ) : (
+                <div className="list-group">
+                  {queue.map((entry, index) => (
+                    <div key={entry.id} className="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <h5 className="mb-1">#{index + 1} - {entry.customer_name}</h5>
+                        <small className="text-muted">{entry.service_name} ({entry.reference_code})</small>
+                      </div>
+                      <button onClick={() => handleComplete(entry.id)} className="btn btn-sm btn-success">
+                        Complete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

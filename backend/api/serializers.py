@@ -3,9 +3,26 @@ from .models import User, Service, StaffAvailability, Appointment, QueueEntry
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 class UserSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True)
+
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'role', 'first_name', 'last_name']
+        fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name', 'role']
+        extra_kwargs = {
+            'role': {'read_only': True}
+        }
+
+    def create(self, validated_data):
+        # Hash the password securely
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data.get('email', ''),
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
+            password=validated_data['password'],
+            role='CUSTOMER'
+        )
+        return user
 
 class ServiceSerializer(serializers.ModelSerializer):
     class Meta:
@@ -27,6 +44,10 @@ class AppointmentSerializer(serializers.ModelSerializer):
         read_only_fields = ['reference_code', 'status', 'customer'] # Add 'end_time' here
 
 class QueueEntrySerializer(serializers.ModelSerializer):
+    customer_name = serializers.ReadOnlyField(source='appointment.customer.username')
+    service_name = serializers.ReadOnlyField(source='appointment.service.name')
+    reference_code = serializers.ReadOnlyField(source='appointment.reference_code')
+
     class Meta:
         model = QueueEntry
         fields = '__all__'

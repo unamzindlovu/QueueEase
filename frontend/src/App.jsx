@@ -7,6 +7,7 @@ import MyAppointments from './pages/MyAppointments'; // <-- Ensure this is impor
 import StaffDashboard from './pages/StaffDashboard';
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import Register from './pages/Register';
 
 // --- The Home Page Component ---
 const Home = () => {
@@ -74,6 +75,7 @@ function App() {
       <Router>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route path="/" element={
             <ProtectedRoute>
               <Home />

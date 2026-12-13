@@ -54,6 +54,11 @@ const StaffDashboard = () => {
     }
   };
 
+  // Calculate daily workload
+  const totalAppointments = appointments.length;
+  // We will estimate 30 mins per appointment for the workload calculator
+  const estimatedHours = ((totalAppointments * 30) / 60).toFixed(1);
+
   if (loading) return <div className="text-center mt-5">Loading dashboard...</div>;
 
   return (
@@ -66,6 +71,20 @@ const StaffDashboard = () => {
         </div>
       </div>
 
+      {/* WORKLOAD SUMMARY */}
+      <div className="row mb-4">
+        <div className="col-md-6">
+          <div className="card bg-light border-0 shadow-sm">
+            <div className="card-body">
+              <h5 className="text-muted mb-1">Today's Workload</h5>
+              <h3 className="mb-0 text-dark">
+                {totalAppointments} Appointments <span className="text-muted fs-5">(~{estimatedHours} hours)</span>
+              </h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="row">
         {/* LEFT COLUMN: TODAY'S SCHEDULE */}
         <div className="col-md-7">
@@ -73,36 +92,56 @@ const StaffDashboard = () => {
             <div className="card-header bg-dark text-white">
               <h5 className="mb-0">Today's Schedule</h5>
             </div>
-            <div className="card-body">
+            <div className="card-body p-0">
               <div className="table-responsive">
-                <table className="table table-hover align-middle">
-                  <thead>
+                <table className="table table-hover align-middle mb-0">
+                  <thead className="table-light">
                     <tr>
                       <th>Time</th>
-                      <th>Customer</th>
+                      <th>Service & Ref</th>
                       <th>Status</th>
                       <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {appointments.map(apt => (
-                      <tr key={apt.id}>
-                        <td>{apt.start_time.substring(0, 5)}</td>
-                        <td>{apt.service_name} - {apt.reference_code}</td>
-                        <td>
-                          <span className={`badge ${apt.status === 'PENDING' ? 'bg-warning text-dark' : apt.status === 'CONFIRMED' ? 'bg-success' : 'bg-secondary'}`}>
-                            {apt.status}
-                          </span>
-                        </td>
-                        <td>
-                          {apt.status === 'PENDING' && (
-                            <button onClick={() => handleCheckIn(apt.id)} className="btn btn-sm btn-primary">
-                              Check In
-                            </button>
-                          )}
-                        </td>
+                    {appointments.length === 0 ? (
+                      <tr>
+                        <td colSpan="4" className="text-center py-4 text-muted">No appointments scheduled for today.</td>
                       </tr>
-                    ))}
+                    ) : (
+                      appointments.map(apt => (
+                        <tr key={apt.id}>
+                          <td className="fw-bold">{apt.start_time.substring(0, 5)}</td>
+                          <td>
+                            <div>{apt.service_name}</div>
+                            <small className="text-muted">{apt.reference_code}</small>
+                            
+                            {/* SHOW CANCELLATION REASON IF APPLICABLE */}
+                            {apt.status === 'CANCELLED' && apt.cancellation_reason && (
+                              <div className="text-danger small mt-1">
+                                <strong>Reason:</strong> {apt.cancellation_reason}
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            <span className={`badge ${
+                              apt.status === 'PENDING' ? 'bg-warning text-dark' : 
+                              apt.status === 'CONFIRMED' ? 'bg-success' : 
+                              apt.status === 'CANCELLED' ? 'bg-danger' : 'bg-secondary'
+                            }`}>
+                              {apt.status}
+                            </span>
+                          </td>
+                          <td>
+                            {apt.status === 'PENDING' && (
+                              <button onClick={() => handleCheckIn(apt.id)} className="btn btn-sm btn-primary">
+                                Check In
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>

@@ -49,6 +49,21 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             end_time=end_datetime.time()
         )
 
+
+    @action(detail=True, methods=['post'])
+    def cancel(self, request, pk=None):
+        appointment = self.get_object()
+        
+        if appointment.status in ['CANCELLED', 'COMPLETED']:
+            return Response({"error": "Cannot cancel this appointment."}, status=400)
+
+        appointment.status = 'CANCELLED'
+        appointment.cancellation_reason = request.data.get('reason', 'No reason provided')
+        appointment.cancelled_by = request.user.role
+        appointment.save()
+        
+        return Response({"message": "Appointment cancelled successfully."})
+
     # --- THE CHECK IN ACTION ---
     @action(detail=True, methods=['post'])
     def check_in(self, request, pk=None):

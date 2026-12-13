@@ -39,6 +39,8 @@ class StaffAvailability(models.Model):
         verbose_name_plural = "Staff Availabilities"
 
 class Appointment(models.Model):
+    cancellation_reason = models.TextField(blank=True, null=True)
+    cancelled_by = models.CharField(max_length=10, blank=True, null=True) # 'CUSTOMER' or 'STAFF'
     STATUS_CHOICES = (
         ('PENDING', 'Pending'),
         ('CONFIRMED', 'Confirmed'),

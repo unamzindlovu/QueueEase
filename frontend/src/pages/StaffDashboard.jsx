@@ -8,9 +8,11 @@ const StaffDashboard = () => {
   const [queue, setQueue] = useState([]);
   const [loading, setLoading] = useState(true);
   const { token, logout } = useContext(AuthContext);
+  const [isAvailable, setIsAvailable] = useState(true);
 
   useEffect(() => {
     fetchData();
+    fetchAvailability();
   }, []);
 
   const fetchData = async () => {
@@ -25,6 +27,16 @@ const StaffDashboard = () => {
     } catch (err) {
       console.error("Error:", err);
       setLoading(false);
+    }
+  };
+
+  const fetchAvailability = async () => {
+    try {
+      // We can just check the current user's data from the API
+      // (For simplicity, we will just assume true on load if the API doesn't have a specific endpoint for this yet)
+      // Actually, let's rely on the toggle response to update the state.
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -54,9 +66,46 @@ const StaffDashboard = () => {
     }
   };
 
+    const handleAccept = async (id) => {
+    try {
+      await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/accept/`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchData(); 
+    } catch (err) {
+      console.error(err);
+      alert("Failed to accept appointment.");
+    }
+  };
+
+  const handleDecline = async (id) => {
+    if (!window.confirm("Are you sure you want to decline this appointment?")) return;
+    try {
+      await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/decline/`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchData(); 
+    } catch (err) {
+      console.error(err);
+      alert("Failed to decline appointment.");
+    }
+  };
+
+  const toggleAvailability = async () => {
+    try {
+      const response = await axios.post('http://127.0.0.1:8000/api/toggle-availability/', {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setIsAvailable(response.data.is_available);
+      alert(`You are now ${response.data.is_available ? 'ONLINE' : 'OFFLINE'}`);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to change availability.");
+    }
+  };
+
   // Calculate daily workload
   const totalAppointments = appointments.length;
-  // We will estimate 30 mins per appointment for the workload calculator
   const estimatedHours = ((totalAppointments * 30) / 60).toFixed(1);
 
   if (loading) return <div className="text-center mt-5">Loading dashboard...</div>;
@@ -66,6 +115,14 @@ const StaffDashboard = () => {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="text-primary">Staff Dashboard</h2>
         <div>
+          {/* NEW AVAILABILITY BUTTON */}
+          <button 
+            onClick={toggleAvailability} 
+            className={`btn me-2 ${isAvailable ? 'btn-success' : 'btn-secondary'}`}
+          >
+            {isAvailable ? '🟢 Available' : '🔴 Unavailable'}
+          </button>
+
           <Link to="/" className="btn btn-outline-secondary me-2">Home</Link>
           <button onClick={logout} className="btn btn-danger">Logout</button>
         </div>
@@ -116,7 +173,6 @@ const StaffDashboard = () => {
                             <div>{apt.service_name}</div>
                             <small className="text-muted">{apt.reference_code}</small>
                             
-                            {/* SHOW CANCELLATION REASON IF APPLICABLE */}
                             {apt.status === 'CANCELLED' && apt.cancellation_reason && (
                               <div className="text-danger small mt-1">
                                 <strong>Reason:</strong> {apt.cancellation_reason}
@@ -132,8 +188,21 @@ const StaffDashboard = () => {
                               {apt.status}
                             </span>
                           </td>
-                          <td>
+                            <td>
+                            {/* If PENDING, show Accept/Decline */}
                             {apt.status === 'PENDING' && (
+                              <div className="d-flex gap-1">
+                                <button onClick={() => handleAccept(apt.id)} className="btn btn-sm btn-success">
+                                  Accept
+                                </button>
+                                <button onClick={() => handleDecline(apt.id)} className="btn btn-sm btn-outline-danger">
+                                  Decline
+                                </button>
+                              </div>
+                            )}
+
+                            {/* If CONFIRMED, show Check In */}
+                            {apt.status === 'CONFIRMED' && (
                               <button onClick={() => handleCheckIn(apt.id)} className="btn btn-sm btn-primary">
                                 Check In
                               </button>

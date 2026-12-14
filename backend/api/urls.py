@@ -6,7 +6,8 @@ from .views import (
     RegisterView, 
     QueueViewSet, 
     StaffViewSet, # <-- Make sure this is imported
-    AdminAnalyticsView
+    AdminAnalyticsView,
+    ToggleAvailabilityView
 )
 
 router = DefaultRouter()
@@ -20,4 +21,5 @@ urlpatterns = [
     path('', include(router.urls)),
     path('register/', RegisterView.as_view(), name='register'),
     path('analytics/', AdminAnalyticsView.as_view(), name='analytics'),
+    path('toggle-availability/', ToggleAvailabilityView.as_view(), name='toggle-availability'),
 ]

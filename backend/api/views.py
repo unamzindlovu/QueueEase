@@ -34,21 +34,17 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         return Appointment.objects.all()
 
     def perform_create(self, serializer):
-        # Get data from the frontend
         service = serializer.validated_data['service']
         start_time = serializer.validated_data['start_time']
         date_val = serializer.validated_data['date']
         
-        # Calculate end time based on service duration
         start_datetime = datetime.combine(date_val, start_time)
         end_datetime = start_datetime + timedelta(minutes=service.duration_minutes)
         
-        # Save with calculated end time and logged-in user
         serializer.save(
             customer=self.request.user,
             end_time=end_datetime.time()
         )
-
 
     @action(detail=True, methods=['post'])
     def cancel(self, request, pk=None):
@@ -64,20 +60,50 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         
         return Response({"message": "Appointment cancelled successfully."})
 
-    # --- THE CHECK IN ACTION ---
+    @action(detail=True, methods=['post'])
+    def accept(self, request, pk=None):
+        appointment = self.get_object()
+        if appointment.status != 'PENDING':
+            return Response({"error": "Only pending appointments can be accepted."}, status=400)
+        
+        appointment.status = 'CONFIRMED'
+        appointment.save()
+        return Response({"message": "Appointment accepted."})
+
+    @action(detail=True, methods=['post'])
+    def decline(self, request, pk=None):
+        appointment = self.get_object()
+        if appointment.status != 'PENDING':
+            return Response({"error": "Only pending appointments can be declined."}, status=400)
+        
+        appointment.status = 'CANCELLED'
+        appointment.cancellation_reason = "Declined by staff"
+        appointment.cancelled_by = 'STAFF'
+        appointment.save()
+        return Response({"message": "Appointment declined."})
+
     @action(detail=True, methods=['post'])
     def check_in(self, request, pk=None):
         appointment = self.get_object()
         
-        # Ensure it hasn't already been checked in
-        if appointment.status != 'PENDING':
-            return Response({"error": "Appointment is already checked in or cancelled."}, status=400)
+        if appointment.status not in ['PENDING', 'CONFIRMED']:
+            return Response({"error": "This appointment is already checked in, cancelled, or completed."}, status=400)
 
-        # 1. Update appointment status
+        # 1. Update appointment status to CONFIRMED
         appointment.status = 'CONFIRMED'
         appointment.save()
 
-        # 2. Create the QueueEntry
+        # 2. Check if a QueueEntry already exists for this appointment
+        existing_entry = QueueEntry.objects.filter(appointment=appointment).first()
+        
+        if existing_entry:
+            # If it exists and is waiting, just return the current position
+            if existing_entry.status == 'WAITING':
+                return Response({"message": "Already checked in.", "position": existing_entry.position})
+            else:
+                return Response({"error": "This appointment was already completed."}, status=400)
+
+        # 3. Create a new QueueEntry
         today = appointment.date
         waiting_entries = QueueEntry.objects.filter(
             appointment__date=today, 
@@ -92,7 +118,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         )
 
         return Response({"message": "Customer successfully checked in!", "position": next_position})
-
+    
 # Registration endpoint
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
@@ -109,21 +135,17 @@ class QueueViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        # Only return WAITING entries for today
         return QueueEntry.objects.filter(
-            status='WAITING', 
-            appointment__date=date.today()
+            status='WAITING'
         ).order_by('position')
 
     @action(detail=True, methods=['post'])
     def complete(self, request, pk=None):
         queue_entry = self.get_object()
         
-        # Mark queue entry as completed
         queue_entry.status = 'COMPLETED'
         queue_entry.save()
         
-        # Mark the appointment as completed too
         appointment = queue_entry.appointment
         appointment.status = 'COMPLETED'
         appointment.save()
@@ -132,33 +154,28 @@ class QueueViewSet(viewsets.ModelViewSet):
 
 # Staff List (for the customer to pick from)
 class StaffViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = User.objects.filter(role='STAFF')
+    queryset = User.objects.filter(role='STAFF', is_available=True)
     serializer_class = UserSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+# Admin Analytics
 class AdminAnalyticsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        # Security: Only let Admins see this
         if request.user.role != 'ADMIN':
             return Response({"error": "Unauthorized"}, status=403)
 
-        # 1. Calculate Total Revenue (Only from COMPLETED appointments)
         completed_appointments = Appointment.objects.filter(status='COMPLETED')
         total_revenue = sum(apt.service.price for apt in completed_appointments)
         total_completed = completed_appointments.count()
-
-        # 2. Count Total Appointments (All statuses)
         total_appointments = Appointment.objects.count()
 
-        # 3. Find Top Staff (Staff with the most completed appointments)
-        # We use Django's .annotate() to group by staff and count
         top_staff = Appointment.objects.filter(status='COMPLETED').values(
             'staff__username'
         ).annotate(
             completed_count=Count('id')
-        ).order_by('-completed_count')[:3] # Get top 3
+        ).order_by('-completed_count')[:3]
 
         return Response({
             "total_revenue": total_revenue,
@@ -166,3 +183,17 @@ class AdminAnalyticsView(APIView):
             "completed_appointments": total_completed,
             "top_staff": top_staff
         })
+
+# Toggle Availability (for Staff)
+class ToggleAvailabilityView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role != 'STAFF':
+            return Response({"error": "Only staff can change availability."}, status=403)
+        
+        user = request.user
+        user.is_available = not user.is_available
+        user.save()
+        
+        return Response({"is_available": user.is_available})

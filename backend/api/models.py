@@ -11,6 +11,8 @@ class User(AbstractUser):
 
     specialty = models.CharField(max_length=100, blank=True, null=True, help_text="e.g., Fades, Braids, Colouring")
     bio = models.TextField(blank=True, null=True)
+        # Add this to the User model
+    is_available = models.BooleanField(default=True, help_text="Toggle off if staff is unavailable for bookings today")
 
     def __str__(self):
         return f"{self.username} ({self.role})"

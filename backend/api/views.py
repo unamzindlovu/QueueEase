@@ -118,6 +118,21 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         )
 
         return Response({"message": "Customer successfully checked in!", "position": next_position})
+
+    @action(detail=True, methods=['post'])
+    def rate(self, request, pk=None):
+        appointment = self.get_object()
+        
+        if appointment.status != 'COMPLETED':
+            return Response({"error": "You can only rate completed appointments."}, status=400)
+        
+        rating = request.data.get('rating')
+        if not rating or int(rating) < 1 or int(rating) > 5:
+            return Response({"error": "Rating must be between 1 and 5."}, status=400)
+        
+        appointment.rating = int(rating)
+        appointment.save()
+        return Response({"message": "Thank you for your rating!"})
     
 # Registration endpoint
 class RegisterView(generics.CreateAPIView):

@@ -9,23 +9,23 @@ const Login = () => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const result = await login(username, password);
     
     if (result.success) {
-      // Redirect based on role
       if (result.role === 'STAFF') {
         navigate('/staff'); 
       } else if (result.role === 'ADMIN') {
-        navigate('/admin-dashboard'); // <-- Add this!
+        navigate('/admin-dashboard'); 
       } else {
-        navigate('/'); 
+        navigate('/home'); // <-- Changed from '/' to '/home'
       }
     } else {
       setError(result.message);
     }
   };
+
   return (
     <div className="container mt-5">
       <div className="row justify-content-center">
@@ -37,16 +37,31 @@ const Login = () => {
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label">Username</label>
-                  <input type="text" className="form-control" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                  <input 
+                    type="text" 
+                    className="form-control" 
+                    value={username} 
+                    onChange={(e) => setUsername(e.target.value)} 
+                    required 
+                  />
                 </div>
                 <div className="mb-3">
                   <label className="form-label">Password</label>
-                  <input type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <input 
+                    type="password" 
+                    className="form-control" 
+                    value={password} 
+                    onChange={(e) => setPassword(e.target.value)} 
+                    required 
+                  />
                 </div>
                 <button type="submit" className="btn btn-primary w-100">Login</button>
               </form>
               <div className="text-center mt-3">
                 <Link to="/register">Don't have an account? Register here</Link>
+              </div>
+              <div className="text-center mt-2">
+                <Link to="/" className="small text-muted">← Back to Home</Link>
               </div>
             </div>
           </div>

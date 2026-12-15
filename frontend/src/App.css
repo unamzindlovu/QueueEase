@@ -1,103 +1,178 @@
-/* Premium Navy & Teal Theme for QueueEase */
+/* Mint & Gray Salon Theme for QueueEase */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
 
 :root {
-  --qe-primary: #0B192C; /* Deep Navy */
-  --qe-secondary: #1A365D; /* Lighter Navy */
-  --qe-accent: #00A8E8; /* Vibrant Teal */
-  --qe-success: #10B981; /* Emerald Green */
-  --qe-warning: #F59E0B; /* Amber Orange */
-  --qe-danger: #EF4444; /* Red */
-  --qe-bg: #F3F4F6; /* Light grey background */
+  --qe-bg: #F0F7F6;         /* Soft mint/off-white background */
+  --qe-card: #FFFFFF;
+  --qe-teal: #00C2C7;       /* Vibrant cyan/teal accent */
+  --qe-teal-dark: #00A3A8;
+  --qe-charcoal: #2E3A3B;   /* Dark charcoal for text */
+  --qe-gray: #DCE7E6;       /* Grayish mint for navbar & footer */
+  --qe-gray-dark: #CBD5D6;
+  --qe-text: #4A5556;
+  --qe-success: #00C7A1;
+  --qe-warning: #FFB703;
+  --qe-danger: #EF476F;
 }
 
 body {
   background-color: var(--qe-bg);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #333;
+  font-family: 'Inter', sans-serif;
+  color: var(--qe-text);
+  min-height: 100vh;
 }
 
-/* Custom Navbar/Header text */
-.display-4 {
-  color: var(--qe-primary) !important;
-  font-weight: 800 !important;
-  letter-spacing: -1px;
+/* Headers & Typography */
+h1, h2, h3, h4, h5 {
+  font-weight: 700;
+  color: var(--qe-charcoal);
 }
 
-/* Primary Buttons */
-.btn-primary {
-  background-color: var(--qe-accent) !important;
-  border-color: var(--qe-accent) !important;
-  color: white !important;
-  font-weight: 600;
-  border-radius: 8px;
-  padding: 10px 20px;
-  transition: all 0.2s;
+/* Navbar - Grayish Mint */
+.navbar-custom {
+  background-color: var(--qe-gray);
+  color: var(--qe-charcoal);
+  padding: 1.5rem 2rem;
+  border-radius: 24px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
-.btn-primary:hover {
-  background-color: #0086BA !important;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 168, 232, 0.3);
-}
-
-/* Success Buttons */
-.btn-success {
-  background-color: var(--qe-success) !important;
-  border-color: var(--qe-success) !important;
-  border-radius: 8px;
-  font-weight: 600;
+.navbar-custom h1 {
+  color: var(--qe-charcoal) !important;
+  -webkit-text-fill-color: var(--qe-charcoal) !important;
 }
 
 /* Cards */
 .card {
   border: none;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s;
-  background-color: #ffffff;
+  border-radius: 20px;
+  background: var(--qe-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  transition: all 0.25s ease;
+  overflow: hidden;
 }
 
 .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(0, 194, 199, 0.15);
+}
+
+/* Buttons */
+.btn {
+  border-radius: 50px !important;
+  font-weight: 600;
+  padding: 10px 24px;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background-color: var(--qe-teal) !important;
+  border: none !important;
+  color: white !important;
+  box-shadow: 0 4px 12px rgba(0, 194, 199, 0.3);
+}
+
+.btn-primary:hover {
+  background-color: var(--qe-teal-dark) !important;
   transform: translateY(-2px);
 }
 
-.card-header {
-  border-bottom: 1px solid rgba(0,0,0,0.05);
-  background-color: white;
-  border-radius: 12px 12px 0 0 !important;
-  font-weight: 600;
+.btn-success {
+  background-color: var(--qe-success) !important;
+  border: none !important;
+  color: white !important;
 }
 
-/* Customizing the Staff Dashboard Dark Header */
-.bg-dark {
-  background-color: var(--qe-primary) !important;
+.btn-danger {
+  background-color: var(--qe-danger) !important;
+  border: none !important;
 }
 
-.bg-info {
-  background-color: var(--qe-accent) !important;
+.btn-outline-secondary {
+  border: 2px solid #A0AEB0 !important;
+  color: var(--qe-charcoal) !important;
+  background: transparent;
 }
 
-/* Form Inputs */
-.form-control, .form-select {
-  border-radius: 8px;
-  border: 1px solid #D1D5DB;
-  padding: 12px;
-}
-
-.form-control:focus, .form-select:focus {
-  border-color: var(--qe-accent);
-  box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.2);
-}
-
-/* Time Slot Buttons */
-.gap-2 .btn {
-  border-radius: 8px;
+.btn-outline-secondary:hover {
+  background: var(--qe-gray) !important;
 }
 
 /* Badges */
 .badge {
-  padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: 50px;
+  padding: 6px 14px;
   font-weight: 600;
-  letter-spacing: 0.5px;
+  font-size: 0.75rem;
+}
+
+/* Form Inputs */
+.form-control, .form-select {
+  border-radius: 16px;
+  border: 1.5px solid #DCE7E6;
+  padding: 12px 16px;
+  background-color: #FFFFFF;
+  color: var(--qe-charcoal);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--qe-teal);
+  box-shadow: 0 0 0 4px rgba(0, 194, 199, 0.15);
+}
+
+/* Dark Charcoal Headers (for dashboards like reference) */
+.bg-dark {
+  background-color: var(--qe-charcoal) !important;
+}
+
+.bg-info {
+  background-color: var(--qe-teal) !important;
+}
+
+/* Footer - Grayish Mint */
+.footer-custom {
+  background-color: var(--qe-gray);
+  color: var(--qe-charcoal);
+  padding: 2rem 0;
+  margin-top: 4rem;
+  border-radius: 24px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.footer-custom a {
+  color: var(--qe-teal-dark);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footer-custom a:hover {
+  color: var(--qe-teal);
+}
+
+/* Live Queue List Items */
+.list-group-item {
+  border: 1px solid #E6F2F2;
+  border-radius: 16px !important;
+  margin-bottom: 8px;
+}
+
+/* Tables */
+.table thead th {
+  font-weight: 600;
+  color: var(--qe-charcoal);
+  border-bottom: 2px solid #E6F2F2;
+}
+
+/* Time Slot Buttons */
+.gap-2 .btn {
+  min-width: 75px;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* Prevents horizontal scrollbar from the full-bleed trick */
 }

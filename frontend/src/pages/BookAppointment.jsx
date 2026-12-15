@@ -30,7 +30,7 @@ const BookAppointment = () => {
     })
       .then(res => {
         setStaffList(res.data);
-        if (res.data.length > 0) setSelectedStaff(res.data[0].id); // Auto-select first staff
+        if (res.data.length > 0) setSelectedStaff(res.data[0].id);
       })
       .catch(err => console.error("Could not load staff"));
   }, [id, token]);
@@ -54,7 +54,7 @@ const BookAppointment = () => {
     try {
       await axios.post('http://127.0.0.1:8000/api/appointments/', {
         service: service.id,
-        staff: selectedStaff, // Use the selected staff!
+        staff: selectedStaff,
         date: date,
         start_time: selectedTime + ':00',
       }, {
@@ -65,7 +65,11 @@ const BookAppointment = () => {
       setTimeout(() => navigate('/'), 2000); 
     } catch (err) {
       console.error(err);
-      setError("Failed to book. The time slot might be taken, or the server is down.");
+      if (err.response && err.response.data && err.response.data.non_field_errors) {
+        setError("This time slot is already booked. Please choose another time or staff member.");
+      } else {
+        setError("Failed to book. The time slot might be taken, or the server is down.");
+      }
     }
   };
 
@@ -114,8 +118,11 @@ const BookAppointment = () => {
                             <h6 className="mb-1 text-primary">
                               {staff.first_name || staff.username}
                             </h6>
-                            <p className="small text-muted mb-2">
+                            <p className="small text-muted mb-1">
                               <strong>Specialty:</strong> {staff.specialty || 'General'}
+                            </p>
+                            <p className="small text-warning mb-2">
+                              {staff.average_rating ? `★ ${staff.average_rating} / 5` : 'No ratings yet'}
                             </p>
                             <p className="small text-muted mb-0" style={{ fontSize: '0.8rem' }}>
                               {staff.bio || 'No bio available.'}

@@ -1,16 +1,24 @@
 from rest_framework import serializers
 from .models import User, Service, StaffAvailability, Appointment, QueueEntry
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.db.models import Avg
 
 class UserSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
+    average_rating = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name', 'role', 'specialty', 'bio']
+        fields = ['id', 'username', 'email', 'password', 'first_name', 'last_name', 'role', 'specialty', 'bio', 'average_rating']
         extra_kwargs = {
             'role': {'read_only': True}
         }
+
+    def get_average_rating(self, obj):
+        if obj.role == 'STAFF':
+            avg = obj.appointments_as_staff.filter(rating__isnull=False).aggregate(avg_rating=Avg('rating'))['avg_rating']
+            return round(avg, 1) if avg else None
+        return None
 
     def create(self, validated_data):
         # Hash the password securely
@@ -43,7 +51,7 @@ class AppointmentSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = ['reference_code', 'status', 'customer', 'end_time'] 
 
-        
+
 class QueueEntrySerializer(serializers.ModelSerializer):
     customer_name = serializers.ReadOnlyField(source='appointment.customer.username')
     service_name = serializers.ReadOnlyField(source='appointment.service.name')

@@ -13,6 +13,7 @@ class User(AbstractUser):
     bio = models.TextField(blank=True, null=True)
         # Add this to the User model
     is_available = models.BooleanField(default=True, help_text="Toggle off if staff is unavailable for bookings today")
+    
 
     def __str__(self):
         return f"{self.username} ({self.role})"
@@ -23,6 +24,7 @@ class Service(models.Model):
     duration_minutes = models.PositiveIntegerField(help_text="Duration in minutes")
     price = models.DecimalField(max_digits=8, decimal_places=2)
     is_active = models.BooleanField(default=True)
+    image_url = models.URLField(blank=True, null=True, help_text="URL for service image") 
 
     def __str__(self):
         return self.name
@@ -59,6 +61,7 @@ class Appointment(models.Model):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING')
     reference_code = models.CharField(max_length=20, unique=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    rating = models.PositiveIntegerField(null=True, blank=True, help_text="Rating from 1 to 5 given by customer")
 
     def save(self, *args, **kwargs):
         if not self.reference_code:

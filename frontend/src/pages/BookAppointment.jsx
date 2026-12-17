@@ -18,15 +18,14 @@ const BookAppointment = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Fetch service AND staff list
   useEffect(() => {
-    axios.get(`http://127.0.0.1:8000/api/services/${id}/`, {
+    axios.get(`${API_URL}/api/services/${id}/`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => setService(res.data))
       .catch(err => setError("Could not load service."));
 
-    axios.get('http://127.0.0.1:8000/api/staff/', {
+    axios.get(`${API_URL}/api/staff/`, {
       headers: { Authorization: `Bearer ${token}` }
     })
       .then(res => {
@@ -53,7 +52,7 @@ const BookAppointment = () => {
     }
 
     try {
-      await axios.post('http://127.0.0.1:8000/api/appointments/', {
+      await axios.post(`${API_URL}/api/appointments/`, {
         service: service.id,
         staff: selectedStaff,
         date: date,
@@ -63,7 +62,7 @@ const BookAppointment = () => {
       });
       
       setSuccess("Appointment booked successfully!");
-      setTimeout(() => navigate('/'), 2000); 
+      setTimeout(() => navigate('/home'), 2000); 
     } catch (err) {
       console.error(err);
       if (err.response && err.response.data && err.response.data.non_field_errors) {
@@ -78,7 +77,7 @@ const BookAppointment = () => {
 
   return (
     <div className="container mt-5">
-      <button className="btn btn-outline-secondary mb-4" onClick={() => navigate('/')}>
+      <button className="btn btn-outline-secondary mb-4" onClick={() => navigate('/home')}>
         &larr; Back to Home
       </button>
 
@@ -103,8 +102,6 @@ const BookAppointment = () => {
               {success && <div className="alert alert-success">{success}</div>}
 
               <form onSubmit={handleBook}>
-                
-                {/* STAFF SELECTION CARDS */}
                 <div className="mb-4">
                   <label className="form-label fw-bold mb-2">Choose Staff Member:</label>
                   <div className="row g-2">

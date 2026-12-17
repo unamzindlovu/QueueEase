@@ -10,7 +10,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios.get(`${API_URL}/analytics/`, {
+    axios.get(`${API_URL}/api/analytics/`, {
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(res => setStats(res.data))
@@ -18,7 +18,7 @@ const AdminDashboard = () => {
       console.error(err);
       if (err.response?.status === 403) {
         alert("You are not authorized to view this page.");
-        navigate('/');
+        navigate('/home');
       }
     });
   }, [token, navigate]);
@@ -30,13 +30,12 @@ const AdminDashboard = () => {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="text-primary fw-bold">Admin Dashboard</h2>
         <div>
-          <Link to="/" className="btn btn-outline-secondary me-2">Home</Link>
+          <Link to="/home" className="btn btn-outline-secondary me-2">Home</Link>
           <button onClick={logout} className="btn btn-danger">Logout</button>
         </div>
       </div>
 
       <div className="row mb-4">
-        {/* Revenue Card */}
         <div className="col-md-4">
           <div className="card shadow-sm border-success">
             <div className="card-body text-center">
@@ -46,7 +45,6 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Total Appointments Card */}
         <div className="col-md-4">
           <div className="card shadow-sm border-primary">
             <div className="card-body text-center">
@@ -56,7 +54,6 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Completed Appointments Card */}
         <div className="col-md-4">
           <div className="card shadow-sm border-info">
             <div className="card-body text-center">

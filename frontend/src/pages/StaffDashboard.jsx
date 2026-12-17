@@ -13,14 +13,13 @@ const StaffDashboard = () => {
 
   useEffect(() => {
     fetchData();
-    fetchAvailability();
   }, []);
 
   const fetchData = async () => {
     try {
       const [aptRes, queueRes] = await Promise.all([
-        axios.get(`${API_URL}/appointments/`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${API_URL}/queue/`, { headers: { Authorization: `Bearer ${token}` } })
+        axios.get(`${API_URL}/api/appointments/`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${API_URL}/api/queue/`, { headers: { Authorization: `Bearer ${token}` } })
       ]);
       setAppointments(aptRes.data);
       setQueue(queueRes.data);
@@ -28,16 +27,6 @@ const StaffDashboard = () => {
     } catch (err) {
       console.error("Error:", err);
       setLoading(false);
-    }
-  };
-
-  const fetchAvailability = async () => {
-    try {
-      // We can just check the current user's data from the API
-      // (For simplicity, we will just assume true on load if the API doesn't have a specific endpoint for this yet)
-      // Actually, let's rely on the toggle response to update the state.
-    } catch (err) {
-      console.error(err);
     }
   };
 
@@ -67,7 +56,7 @@ const StaffDashboard = () => {
     }
   };
 
-    const handleAccept = async (id) => {
+  const handleAccept = async (id) => {
     try {
       await axios.post(`${API_URL}/api/appointments/${id}/accept/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
@@ -105,7 +94,6 @@ const StaffDashboard = () => {
     }
   };
 
-  // Calculate daily workload
   const totalAppointments = appointments.length;
   const estimatedHours = ((totalAppointments * 30) / 60).toFixed(1);
 
@@ -116,7 +104,6 @@ const StaffDashboard = () => {
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="text-primary">Staff Dashboard</h2>
         <div>
-          {/* NEW AVAILABILITY BUTTON */}
           <button 
             onClick={toggleAvailability} 
             className={`btn me-2 ${isAvailable ? 'btn-success' : 'btn-secondary'}`}
@@ -124,12 +111,11 @@ const StaffDashboard = () => {
             {isAvailable ? '🟢 Available' : '🔴 Unavailable'}
           </button>
 
-          <Link to="/" className="btn btn-outline-secondary me-2">Home</Link>
+          <Link to="/home" className="btn btn-outline-secondary me-2">Home</Link>
           <button onClick={logout} className="btn btn-danger">Logout</button>
         </div>
       </div>
 
-      {/* WORKLOAD SUMMARY */}
       <div className="row mb-4">
         <div className="col-md-6">
           <div className="card bg-light border-0 shadow-sm">
@@ -144,7 +130,6 @@ const StaffDashboard = () => {
       </div>
 
       <div className="row">
-        {/* LEFT COLUMN: TODAY'S SCHEDULE */}
         <div className="col-md-7">
           <div className="card shadow-sm mb-4">
             <div className="card-header bg-dark text-white">
@@ -189,8 +174,7 @@ const StaffDashboard = () => {
                               {apt.status}
                             </span>
                           </td>
-                            <td>
-                            {/* If PENDING, show Accept/Decline */}
+                          <td>
                             {apt.status === 'PENDING' && (
                               <div className="d-flex gap-1">
                                 <button onClick={() => handleAccept(apt.id)} className="btn btn-sm btn-success">
@@ -202,7 +186,6 @@ const StaffDashboard = () => {
                               </div>
                             )}
 
-                            {/* If CONFIRMED, show Check In */}
                             {apt.status === 'CONFIRMED' && (
                               <button onClick={() => handleCheckIn(apt.id)} className="btn btn-sm btn-primary">
                                 Check In
@@ -219,7 +202,6 @@ const StaffDashboard = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: LIVE QUEUE */}
         <div className="col-md-5">
           <div className="card shadow-sm border-info">
             <div className="card-header bg-info text-white">

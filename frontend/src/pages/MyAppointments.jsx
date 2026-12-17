@@ -18,7 +18,7 @@ const MyAppointments = () => {
 
   const fetchAppointments = async () => {
     try {
-      const response = await axios.get(`${API_URL}/appointments/`, {
+      const response = await axios.get(`${API_URL}/api/appointments/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setAppointments(response.data);
@@ -31,7 +31,7 @@ const MyAppointments = () => {
 
   const handleCancelSubmit = async () => {
     try {
-      await axios.post(`${API_URL}/appointments/${cancelId}/cancel/`, 
+      await axios.post(`${API_URL}/api/appointments/${cancelId}/cancel/`, 
         { reason: cancelReason },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -46,7 +46,7 @@ const MyAppointments = () => {
 
   const handleRate = async (id, rating) => {
     try {
-      await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/rate/`, 
+      await axios.post(`${API_URL}/api/appointments/${id}/rate/`, 
         { rating },
         { headers: { Authorization: `Bearer ${token}` } }
       );

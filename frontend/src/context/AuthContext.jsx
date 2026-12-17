@@ -1,12 +1,19 @@
 import { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 // Set up Axios to automatically attach the JWT token to every request
 axios.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const isPublicEndpoint =
+      config.url?.includes('/api/token/') ||
+      config.url?.includes('/api/register/');
+
+    if (!isPublicEndpoint) {
+      const token = localStorage.getItem('token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },
@@ -29,7 +36,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (username, password) => {
     try {
-      const response = await axios.post('http://127.0.0.1:8000/api/token/', {
+      const response = await axios.post(`${API_URL}/api/token/`, {
         username,
         password,
       });

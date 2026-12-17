@@ -28,6 +28,9 @@ CSRF_TRUSTED_ORIGINS = os.getenv(
     "https://queueease-backend-ox5t.onrender.com"
 ).split(",")
 
+# Tell Django that Render's proxy terminates HTTPS
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',

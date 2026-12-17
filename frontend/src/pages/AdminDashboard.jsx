@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
+import { API_URL } from '../config';
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -9,7 +10,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/analytics/', {
+    axios.get(`${API_URL}/analytics/`, {
       headers: { Authorization: `Bearer ${token}` }
     })
     .then(res => setStats(res.data))

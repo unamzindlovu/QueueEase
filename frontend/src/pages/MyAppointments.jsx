@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
+import { API_URL } from '../config';
 
 const MyAppointments = () => {
   const [appointments, setAppointments] = useState([]);
@@ -17,7 +18,7 @@ const MyAppointments = () => {
 
   const fetchAppointments = async () => {
     try {
-      const response = await axios.get('http://127.0.0.1:8000/api/appointments/', {
+      const response = await axios.get(`${API_URL}/appointments/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setAppointments(response.data);
@@ -30,7 +31,7 @@ const MyAppointments = () => {
 
   const handleCancelSubmit = async () => {
     try {
-      await axios.post(`http://127.0.0.1:8000/api/appointments/${cancelId}/cancel/`, 
+      await axios.post(`${API_URL}/appointments/${cancelId}/cancel/`, 
         { reason: cancelReason },
         { headers: { Authorization: `Bearer ${token}` } }
       );

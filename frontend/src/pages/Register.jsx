@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -9,7 +10,7 @@ const Register = () => {
     password: '',
     first_name: '',
     last_name: '',
-    role: 'CUSTOMER' // Default role for public registration
+    role: 'CUSTOMER'
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -22,13 +23,11 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      // Call our Django RegisterView
-      await axios.post('http://127.0.0.1:8000/api/register/', formData);
+      await axios.post(`${API_URL}/api/register/`, formData);
       setSuccess('Account created successfully! Redirecting to login...');
       setTimeout(() => navigate('/login'), 2000);
     } catch (err) {
       console.error(err);
-      // Display Django's validation errors (e.g., "Username already exists")
       if (err.response && err.response.data) {
         const errorMessages = Object.values(err.response.data).flat().join(' ');
         setError(errorMessages);

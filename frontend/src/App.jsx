@@ -11,6 +11,7 @@ import Landing from './pages/Landing';
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
+import { API_URL } from './config';
 
 // --- The Home Page Component ---
 const Home = () => {
@@ -19,7 +20,7 @@ const Home = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    axios.get('http://127.0.0.1:8000/api/services/')
+    axios.get(`${API_URL}/api/services/`)
       .then(response => setServices(response.data))
       .catch(err => setError("Failed to connect to the backend."));
   }, []);

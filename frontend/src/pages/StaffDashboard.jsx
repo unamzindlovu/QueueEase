@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
+import { API_URL } from '../config';
 
 const StaffDashboard = () => {
   const [appointments, setAppointments] = useState([]);
@@ -18,8 +19,8 @@ const StaffDashboard = () => {
   const fetchData = async () => {
     try {
       const [aptRes, queueRes] = await Promise.all([
-        axios.get('http://127.0.0.1:8000/api/appointments/', { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('http://127.0.0.1:8000/api/queue/', { headers: { Authorization: `Bearer ${token}` } })
+        axios.get(`${API_URL}/appointments/`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${API_URL}/queue/`, { headers: { Authorization: `Bearer ${token}` } })
       ]);
       setAppointments(aptRes.data);
       setQueue(queueRes.data);
@@ -42,7 +43,7 @@ const StaffDashboard = () => {
 
   const handleCheckIn = async (id) => {
     try {
-      await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/check_in/`, {}, {
+      await axios.post(`${API_URL}/api/appointments/${id}/check_in/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert("Customer checked in successfully!");
@@ -55,7 +56,7 @@ const StaffDashboard = () => {
 
   const handleComplete = async (id) => {
     try {
-      await axios.post(`http://127.0.0.1:8000/api/queue/${id}/complete/`, {}, {
+      await axios.post(`${API_URL}/api/queue/${id}/complete/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert("Service completed!");
@@ -68,7 +69,7 @@ const StaffDashboard = () => {
 
     const handleAccept = async (id) => {
     try {
-      await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/accept/`, {}, {
+      await axios.post(`${API_URL}/api/appointments/${id}/accept/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       fetchData(); 
@@ -81,7 +82,7 @@ const StaffDashboard = () => {
   const handleDecline = async (id) => {
     if (!window.confirm("Are you sure you want to decline this appointment?")) return;
     try {
-      await axios.post(`http://127.0.0.1:8000/api/appointments/${id}/decline/`, {}, {
+      await axios.post(`${API_URL}/api/appointments/${id}/decline/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       fetchData(); 
@@ -93,7 +94,7 @@ const StaffDashboard = () => {
 
   const toggleAvailability = async () => {
     try {
-      const response = await axios.post('http://127.0.0.1:8000/api/toggle-availability/', {}, {
+      const response = await axios.post(`${API_URL}/api/toggle-availability/`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setIsAvailable(response.data.is_available);
